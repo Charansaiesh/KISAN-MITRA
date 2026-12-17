@@ -2,7 +2,7 @@
 require('dotenv').config();
 
 const apiKey = process.env.FAST2SMS_API_KEY;
-console.log('Testing Fast2SMS API with key prefix:', apiKey.slice(0, 8) + '...');
+if (!apiKey) throw new Error('FAST2SMS_API_KEY is required.');
 
 // Check account / wallet details or test sending
 const options = {
@@ -16,10 +16,9 @@ const options = {
 };
 
 const req = https.request(options, (res) => {
-  let data = '';
-  res.on('data', chunk => data += chunk);
+  res.resume();
   res.on('end', () => {
-    console.log('Fast2SMS Wallet / Key Verification Response:', data);
+    console.log('Fast2SMS Wallet / Key Verification HTTP status:', res.statusCode);
   });
 });
 

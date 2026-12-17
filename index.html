@@ -1733,10 +1733,10 @@ let currentLang = localStorage.getItem("km_lang") || "en";
 }
 
 /* ============ DATABASE (localStorage cache) ============ */
-const DB_KEY = "kisanmitra_db_v3";
+const LOCAL_DB_STORAGE_NAME = "kisanmitra_db_v3";
 function getDB(){
   try {
-    return JSON.parse(localStorage.getItem(DB_KEY) || "{}");
+    return JSON.parse(localStorage.getItem(LOCAL_DB_STORAGE_NAME) || "{}");
   } catch(e) {
     return {};
   }
@@ -1851,7 +1851,7 @@ async function trackStatus(isBackgroundSync = false){
           district: d.district,
           steps: d.steps
         };
-        localStorage.setItem(DB_KEY, JSON.stringify(DB));
+        localStorage.setItem(LOCAL_DB_STORAGE_NAME, JSON.stringify(DB));
       }
     }
   } catch(e){
@@ -2016,7 +2016,7 @@ let counter = parseInt(localStorage.getItem("km_counter_v3") || "4");
 async function register(e){
   e.preventDefault();
   const name = document.getElementById("fName").value.trim();
-  const phone = document.getElementById("fPhone") ? document.getElementById("fPhone").value.trim() : "9876500000";
+  const phone = document.getElementById("fPhone") ? document.getElementById("fPhone").value.trim() : "";
   const crop = document.getElementById("fCrop").value;
   const qty = document.getElementById("fQty").value;
   const mandiInput = document.getElementById("fMandi");
@@ -2078,7 +2078,7 @@ async function register(e){
     district: dist,
     steps: (tokenData && tokenData.steps) ? tokenData.steps : [["Registration received",1],["Identity verified",0],["Deposit at mandi",0],["Quality check",0],["Payment",0]]
   };
-  localStorage.setItem(DB_KEY, JSON.stringify(DB));
+  localStorage.setItem(LOCAL_DB_STORAGE_NAME, JSON.stringify(DB));
   localStorage.setItem("km_new_token", token);
   window._cachedTokens = window._cachedTokens || {};
   window._cachedTokens[token] = DB[token];
@@ -2464,9 +2464,6 @@ function loadWeather(m){
 }
 
 /* ============ LIVE AGMARKNET PRICES ============ */
-const AGMARK_KEY = "579b464db66ec23bdd000001f37bbca8e0684df7653a8bd4fac86363";
-const AGMARK_URL = "https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070";
-
 let loadedPriceRecords = [];
 let loadedPriceCrop = "";
 let loadedPriceSource = "";
@@ -2502,7 +2499,7 @@ function renderPriceTable(records, totalCount) {
   if (searchVal) {
     note.textContent = "🔍 Showing " + records.length + " of " + totalCount + " mandis matching \"" + searchVal + "\" · " + loadedPriceSource;
   } else {
-    note.textContent = "✅ " + records.length + " live mandi prices for " + loadedPriceCrop + " · " + loadedPriceSource;
+    note.textContent = "✅ " + records.length + " mandi prices for " + loadedPriceCrop + " · " + loadedPriceSource;
   }
 }
 
@@ -2532,24 +2529,13 @@ async function loadPrices(){
     '<tr><th>Mandi</th><th>District / State</th><th>Min ₹</th><th>Max ₹</th><th>Modal ₹ (per quintal)</th></tr>';
 
   try {
-    const r = await fetch(AGMARK_URL + "?api-key=" + AGMARK_KEY + "&format=json&limit=120&filters[commodity]=" + encodeURIComponent(crop));
-    const data = await r.json();
-    const recs = data.records || [];
-    if(recs.length){
-      loadedPriceRecords = recs;
-      loadedPriceSource = "Source: AGMARKNET, Govt. of India";
-      filterMandiPrices();
-      return;
-    }
-  } catch(err){}
-
-  // Fallback to Supabase cloud mandi prices database
-  try {
     if (typeof KM_API !== "undefined" && KM_API.getPrices) {
       const res = await KM_API.getPrices(crop);
       if (res && res.records && res.records.length) {
         loadedPriceRecords = res.records;
-        loadedPriceSource = "Cloud APMC Mandi DB (MSP: ₹" + (res.msp || "Guaranteed") + "/quintal)";
+        loadedPriceSource = res.source === "AGMARKNET"
+          ? "Source: AGMARKNET, Govt. of India"
+          : "Mandi reference prices" + (res.msp ? " (MSP ₹" + res.msp + "/quintal)" : "");
         filterMandiPrices();
         return;
       }

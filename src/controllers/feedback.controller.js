@@ -1,8 +1,8 @@
 const supabase = require('../config/supabase');
 
 let memoryFeedback = [
-  { id: "fb_1", farmer_name: "Rameshwar Yadav", phone: "9876501234", rating: 5, comments: "Token system saved 4 hours at mandi. Fast payment received via DBT.", created_at: new Date(Date.now() - 86400000).toISOString() },
-  { id: "fb_2", farmer_name: "Gurdev Singh", phone: "9812345678", rating: 5, comments: "Live prices match the APMC mandi board accurately. Excellent initiative.", created_at: new Date(Date.now() - 86400000 * 2).toISOString() }
+  { id: "fb_1", farmer_name: "Rameshwar Yadav", phone: "", rating: 5, comments: "Token system saved 4 hours at mandi. Fast payment received via DBT.", created_at: new Date(Date.now() - 86400000).toISOString() },
+  { id: "fb_2", farmer_name: "Gurdev Singh", phone: "", rating: 5, comments: "Live prices match the APMC mandi board accurately. Excellent initiative.", created_at: new Date(Date.now() - 86400000 * 2).toISOString() }
 ];
 
 exports.submitFeedback = async (req, res, next) => {

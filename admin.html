@@ -670,11 +670,11 @@ async function loadCropQualityAnalytics() {
 }
 
 /* ============ SHARED DATABASE KEYS ============ */
-const DB_KEY = "kisanmitra_db_v3";
+const LOCAL_DB_STORAGE_NAME = "kisanmitra_db_v3";
 const SEEN_KEY = "km_seen_tokens";
 
-function getDB(){ return JSON.parse(localStorage.getItem(DB_KEY) || "{}"); }
-function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function getDB(){ return JSON.parse(localStorage.getItem(LOCAL_DB_STORAGE_NAME) || "{}"); }
+function saveDB(db){ localStorage.setItem(LOCAL_DB_STORAGE_NAME, JSON.stringify(db)); }
 function getSeen(){ try{ return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); }catch(e){ return []; } }
 function markSeen(t){ const s = getSeen(); if(s.indexOf(t) === -1){ s.push(t); localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } }
 function isNew(t){ return getSeen().indexOf(t) === -1; }
@@ -889,7 +889,7 @@ async function clearDemo(){
   try {
     await KM_API.resetDemoData();
   } catch(e){}
-  localStorage.removeItem(DB_KEY);
+  localStorage.removeItem(LOCAL_DB_STORAGE_NAME);
   localStorage.removeItem("km_counter_v3");
   localStorage.removeItem("km_today_count");
   localStorage.removeItem(SEEN_KEY);
@@ -899,16 +899,16 @@ async function clearDemo(){
 
 /* ============ DEFAULT FALLBACK DATA ============ */
 const DEFAULT_COMMUNITY_POSTS = [
-  { id: "cm_1", type: "sell", cat: "crops", title: "40 quintal tomato — fresh harvest", name: "Karuppasamy", dist: "Coimbatore", phone: "9876543210", price: "₹1,800/quintal", emoji: "🍅", created_at: new Date(Date.now() - 3600000 * 5).toISOString(), comments: [] },
-  { id: "cm_2", type: "sell", cat: "crops", title: "30 quintal paddy (Sona Masoori)", name: "Venkatesh", dist: "Nizamabad", phone: "9848012345", price: "₹2,150/quintal", emoji: "🌾", created_at: new Date(Date.now() - 3600000 * 8).toISOString(), comments: [] },
-  { id: "cm_3", type: "buy", cat: "crops", title: "Wanted: 100 quintal maize, bulk buyer", name: "Sri Traders", dist: "Davangere", phone: "9900112233", price: "₹2,100/quintal", emoji: "🌽", created_at: new Date(Date.now() - 3600000 * 12).toISOString(), comments: [] },
-  { id: "cm_4", type: "sell", cat: "equipment", title: "Tractor with rotavator for hire", name: "Muthu", dist: "Erode", phone: "9787654321", price: "₹900/hour", emoji: "🚜", created_at: new Date(Date.now() - 86400000).toISOString(), comments: [] }
+  { id: "cm_1", type: "sell", cat: "crops", title: "40 quintal tomato — fresh harvest", name: "Karuppasamy", dist: "Coimbatore", phone: "", price: "₹1,800/quintal", emoji: "🍅", created_at: new Date(Date.now() - 3600000 * 5).toISOString(), comments: [] },
+  { id: "cm_2", type: "sell", cat: "crops", title: "30 quintal paddy (Sona Masoori)", name: "Venkatesh", dist: "Nizamabad", phone: "", price: "₹2,150/quintal", emoji: "🌾", created_at: new Date(Date.now() - 3600000 * 8).toISOString(), comments: [] },
+  { id: "cm_3", type: "buy", cat: "crops", title: "Wanted: 100 quintal maize, bulk buyer", name: "Sri Traders", dist: "Davangere", phone: "", price: "₹2,100/quintal", emoji: "🌽", created_at: new Date(Date.now() - 3600000 * 12).toISOString(), comments: [] },
+  { id: "cm_4", type: "sell", cat: "equipment", title: "Tractor with rotavator for hire", name: "Muthu", dist: "Erode", phone: "", price: "₹900/hour", emoji: "🚜", created_at: new Date(Date.now() - 86400000).toISOString(), comments: [] }
 ];
 
 const DEFAULT_FEEDBACK = [
-  { id: "fb_1", farmer_name: "Rameshwar Yadav", phone: "9876501234", rating: 5, comments: "Token system saved 4 hours at mandi. Fast payment received via DBT.", created_at: new Date(Date.now() - 86400000).toISOString() },
-  { id: "fb_2", farmer_name: "Gurdev Singh", phone: "9812345678", rating: 5, comments: "Live prices match the APMC mandi board accurately. Excellent initiative.", created_at: new Date(Date.now() - 86400000 * 2).toISOString() },
-  { id: "fb_3", farmer_name: "Suresh Patel", phone: "9823456789", rating: 5, comments: "Quality checking was done transparently in 15 minutes at Gate #2.", created_at: new Date(Date.now() - 86400000 * 3).toISOString() }
+  { id: "fb_1", farmer_name: "Rameshwar Yadav", phone: "", rating: 5, comments: "Token system saved 4 hours at mandi. Fast payment received via DBT.", created_at: new Date(Date.now() - 86400000).toISOString() },
+  { id: "fb_2", farmer_name: "Gurdev Singh", phone: "", rating: 5, comments: "Live prices match the APMC mandi board accurately. Excellent initiative.", created_at: new Date(Date.now() - 86400000 * 2).toISOString() },
+  { id: "fb_3", farmer_name: "Suresh Patel", phone: "", rating: 5, comments: "Quality checking was done transparently in 15 minutes at Gate #2.", created_at: new Date(Date.now() - 86400000 * 3).toISOString() }
 ];
 
 /* ============ COMMUNITY MODERATION ============ */
@@ -1012,7 +1012,7 @@ window.addEventListener("storage", function(e){
   if(e.key === "km_comm_listings"){
     loadCommunityPosts();
   }
-  if(e.key === DB_KEY){
+  if(e.key === LOCAL_DB_STORAGE_NAME){
     renderAdmin();
   }
 });
@@ -1167,7 +1167,7 @@ async function deleteBroadcast(id){
 
 /* ============ LIVE SYNC ============ */
 window.addEventListener("storage", function(e){
-  if(e.key === DB_KEY) renderAdmin();
+  if(e.key === LOCAL_DB_STORAGE_NAME) renderAdmin();
   if(e.key === "km_broadcast_alerts") loadAdminBroadcasts();
 
   if(e.key === "km_new_token" && e.newValue){

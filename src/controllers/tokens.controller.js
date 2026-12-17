@@ -15,7 +15,7 @@ let memoryTokens = {
   "KM2024001": {
     token: "KM2024001",
     name: "Ram Yadav",
-    phone: "9876543210",
+    phone: "",
     crop: "Wheat",
     qty: "45 quintal",
     mandi: "Lucknow Mandi",
@@ -32,7 +32,7 @@ let memoryTokens = {
   "KM2024002": {
     token: "KM2024002",
     name: "Sumitra Devi",
-    phone: "9876543211",
+    phone: "",
     crop: "Mustard",
     qty: "30 quintal",
     mandi: "Jaipur Mandi",
@@ -49,7 +49,7 @@ let memoryTokens = {
   "KM2024003": {
     token: "KM2024003",
     name: "Mohan Patel",
-    phone: "9876543212",
+    phone: "",
     crop: "Paddy",
     qty: "60 quintal",
     mandi: "Patna Mandi",
@@ -77,7 +77,7 @@ exports.createToken = async (req, res, next) => {
     district = (district || mandi || 'Central District').trim();
     const qtyStr = `${quantity} quintal`;
     const mandiStr = (mandi || (district.toLowerCase().includes('mandi') ? district : `${district} Mandi`)).trim();
-    const cleanPhone = (phone || (req.user ? req.user.phone : '9876500000')).replace(/\D/g, '').slice(-10);
+    const cleanPhone = (phone || req.user?.phone || '').replace(/\D/g, '').slice(-10);
 
     // Token record created
 
@@ -421,9 +421,9 @@ exports.deleteToken = async (req, res, next) => {
 exports.resetDemoData = async (req, res, next) => {
   try {
     memoryTokens = {
-      "KM2024001": { token: "KM2024001", name: "Ram Yadav", phone: "9876543210", crop: "Wheat", qty: "45 quintal", mandi: "Lucknow Mandi", district: "Lucknow", steps: [["Registration received", 1], ["Identity verified", 1], ["Crop deposited at mandi", 1], ["Quality check done", 1], ["Payment approved ✅", 1]], created_at: new Date().toISOString() },
-      "KM2024002": { token: "KM2024002", name: "Sumitra Devi", phone: "9876543211", crop: "Mustard", qty: "30 quintal", mandi: "Jaipur Mandi", district: "Jaipur", steps: [["Registration received", 1], ["Identity verified", 1], ["Crop deposited at mandi", 1], ["Quality check ⏳", 1], ["Payment", 0]], created_at: new Date().toISOString() },
-      "KM2024003": { token: "KM2024003", name: "Mohan Patel", phone: "9876543212", crop: "Paddy", qty: "60 quintal", mandi: "Patna Mandi", district: "Patna", steps: [["Registration received", 1], ["Identity verified ⏳", 1], ["Deposit at mandi (Oct 10)", 0], ["Quality check", 0], ["Payment", 0]], created_at: new Date().toISOString() }
+      "KM2024001": { token: "KM2024001", name: "Ram Yadav", phone: "", crop: "Wheat", qty: "45 quintal", mandi: "Lucknow Mandi", district: "Lucknow", steps: [["Registration received", 1], ["Identity verified", 1], ["Crop deposited at mandi", 1], ["Quality check done", 1], ["Payment approved ✅", 1]], created_at: new Date().toISOString() },
+      "KM2024002": { token: "KM2024002", name: "Sumitra Devi", phone: "", crop: "Mustard", qty: "30 quintal", mandi: "Jaipur Mandi", district: "Jaipur", steps: [["Registration received", 1], ["Identity verified", 1], ["Crop deposited at mandi", 1], ["Quality check ⏳", 1], ["Payment", 0]], created_at: new Date().toISOString() },
+      "KM2024003": { token: "KM2024003", name: "Mohan Patel", phone: "", crop: "Paddy", qty: "60 quintal", mandi: "Patna Mandi", district: "Patna", steps: [["Registration received", 1], ["Identity verified ⏳", 1], ["Deposit at mandi (Oct 10)", 0], ["Quality check", 0], ["Payment", 0]], created_at: new Date().toISOString() }
     };
     tokenCounter = 1004;
 

@@ -120,7 +120,7 @@ let counter = parseInt(localStorage.getItem("km_counter_v3") || "4");
 async function register(e){
   e.preventDefault();
   const name = document.getElementById("fName").value.trim();
-  const phone = document.getElementById("fPhone") ? document.getElementById("fPhone").value.trim() : "9876500000";
+  const phone = document.getElementById("fPhone") ? document.getElementById("fPhone").value.trim() : "";
   const crop = document.getElementById("fCrop").value;
   const qty = document.getElementById("fQty").value;
   const dist = document.getElementById("fDist").value.trim();
@@ -148,7 +148,7 @@ async function register(e){
     mandi: dist + " Mandi",
     steps: [["Registration received",1],["Identity verified",0],["Deposit at mandi",0],["Quality check",0],["Payment",0]]
   };
-  localStorage.setItem(DB_KEY, JSON.stringify(DB));
+  localStorage.setItem(LOCAL_DB_STORAGE_NAME, JSON.stringify(DB));
   localStorage.setItem("km_new_token", token);
 
   // Store in my saved tokens list permanently

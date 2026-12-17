@@ -12,10 +12,8 @@ const forbiddenPatterns = [
   { name: 'Hardcoded JWT Header', regex: new RegExp(['eyJ', '[A-Za-z0-9-_]{10,}\\.', 'eyJ', '[A-Za-z0-9-_]{10,}'].join(''), 'g') },
   { name: 'Base64 Obfuscation', regex: /Buffer\.from\(['"][A-Za-z0-9+/=]{20,}['"],\s*['"]base64['"]\)/g },
   { name: 'Atob Obfuscation', regex: /atob\(['"][A-Za-z0-9+/=]{20,}['"]\)/g },
-  { name: 'Hardcoded Admin Password adminSecret2025', regex: new RegExp(['admin', 'Secret', '2025'].join(''), 'g') },
-  { name: 'Hardcoded Kisan Password kisan2024', regex: new RegExp(['kisan', '2024'].join(''), 'g') },
-  { name: 'Hardcoded Kisan Password kisan123', regex: new RegExp(['kisan', '123'].join(''), 'g') },
-  { name: 'Hardcoded Admin Password admin123', regex: new RegExp(['admin', '123'].join(''), 'g') },
+  { name: 'Literal password or signing fallback', regex: /(?:\bpassword|\bJWT_SECRET|\bADMIN_INITIAL_SECRET)\s*(?::|={1,3}|\|\|)\s*['"][^'"]+['"]/i },
+  { name: 'Embedded market API key', regex: /\bAGMARK(?:_API)?_KEY\s*=\s*['"][^'"]+['"]/i },
   { name: 'Hardcoded Supabase Anon Key Variable', regex: /SUPABASE_ANON_KEY\s*=\s*['"][^'"]{20,}['"]/g },
   { name: 'Private Key Block', regex: /-----BEGIN\s+(RSA\s+)?PRIVATE\s+KEY-----/g }
 ];
@@ -101,8 +99,8 @@ try {
 
 console.log('\n--- SECRET SCAN RESULTS ---');
 if (findings.length === 0) {
-  console.log('✅ ZERO secrets or hardcoded keys found across working tree and git diff.');
-  console.log('Status: CLEAN & SECURE\n');
+  console.log('✅ No matching secret patterns found in scanned files or added lines.');
+
 } else {
   console.error(`❌ FOUND ${findings.length} POTENTIAL SECRET EXPOSURES:`);
   findings.forEach(f => {

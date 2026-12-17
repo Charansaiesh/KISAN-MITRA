@@ -13,6 +13,7 @@ const zlib = require('zlib');
 require('dotenv').config();
 
 process.env.NODE_ENV = 'test';
+process.env.JWT_SECRET = require('node:crypto').randomBytes(32).toString('hex');
 const TEST_PORT = 5088;
 const BASE_URL = `http://localhost:${TEST_PORT}/api`;
 const app = require('../server');

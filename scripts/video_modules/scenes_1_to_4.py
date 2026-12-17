@@ -104,7 +104,7 @@ def render_scene_3(t, img, draw):
         
         fields = [
             ("Farmer's Full Name *", "Ram Yadav", 280, 370),
-            ("Mobile Number *", "+91 98765 43210", 390, 480),
+            ("Mobile Number *", "+91 XXXXX XXXXX", 390, 480),
             ("Select Crop *", "🌾 Wheat (Sharbati)", 500, 590),
             ("Quantity (Quintal) *", "45 quintal", 280, 370, 1000),
             ("District / Mandi *", "Lucknow Mandi", 390, 480, 1000),
