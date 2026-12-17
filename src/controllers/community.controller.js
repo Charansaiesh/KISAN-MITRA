@@ -1,14 +1,14 @@
 const supabase = require('../config/supabase');
 
 let memoryCommunityListings = [
-  { id: "cm_1", type: "sell", cat: "crops", title: "40 quintal tomato — fresh harvest", name: "Karuppasamy", dist: "Coimbatore", phone: "9876543210", price: "₹1,800/quintal", emoji: "🍅", created_at: new Date(Date.now() - 3600000 * 5).toISOString(), comments: [] },
-  { id: "cm_2", type: "sell", cat: "crops", title: "30 quintal paddy (Sona Masoori)", name: "Venkatesh", dist: "Nizamabad", phone: "9848012345", price: "₹2,150/quintal", emoji: "🌾", created_at: new Date(Date.now() - 3600000 * 8).toISOString(), comments: [] },
-  { id: "cm_3", type: "buy", cat: "crops", title: "Wanted: 100 quintal maize, bulk buyer", name: "Sri Traders", dist: "Davangere", phone: "9900112233", price: "₹2,100/quintal", emoji: "🌽", created_at: new Date(Date.now() - 3600000 * 12).toISOString(), comments: [] },
-  { id: "cm_4", type: "sell", cat: "equipment", title: "Tractor with rotavator for hire", name: "Muthu", dist: "Erode", phone: "9787654321", price: "₹900/hour", emoji: "🚜", created_at: new Date(Date.now() - 86400000).toISOString(), comments: [] },
-  { id: "cm_5", type: "sell", cat: "transport", title: "10-wheel lorry — all South India", name: "Bala Transport", dist: "Salem", phone: "9445566778", price: "₹35/km", emoji: "🚚", created_at: new Date(Date.now() - 86400000 * 2).toISOString(), comments: [] },
-  { id: "cm_6", type: "sell", cat: "transport", title: "Tractor trolley — local mandi trips", name: "Suresh", dist: "Warangal", phone: "9652123456", price: "₹28/km", emoji: "🚚", created_at: new Date(Date.now() - 86400000 * 3).toISOString(), comments: [] },
-  { id: "cm_7", type: "buy", cat: "equipment", title: "Wanted: second-hand seed drill", name: "Lakshmi FPO", dist: "Kurnool", phone: "9000112233", price: "Budget ₹45,000", emoji: "🚜", created_at: new Date(Date.now() - 86400000 * 4).toISOString(), comments: [] },
-  { id: "cm_8", type: "sell", cat: "crops", title: "25 quintal onion — Nashik quality", name: "Jitendra", dist: "Pune", phone: "9822011223", price: "₹1,400/quintal", emoji: "🧅", created_at: new Date(Date.now() - 86400000 * 5).toISOString(), comments: [] }
+  { id: "cm_1", type: "sell", cat: "crops", title: "40 quintal tomato — fresh harvest", name: "Karuppasamy", dist: "Coimbatore", phone: "", price: "₹1,800/quintal", emoji: "🍅", created_at: new Date(Date.now() - 3600000 * 5).toISOString(), comments: [] },
+  { id: "cm_2", type: "sell", cat: "crops", title: "30 quintal paddy (Sona Masoori)", name: "Venkatesh", dist: "Nizamabad", phone: "", price: "₹2,150/quintal", emoji: "🌾", created_at: new Date(Date.now() - 3600000 * 8).toISOString(), comments: [] },
+  { id: "cm_3", type: "buy", cat: "crops", title: "Wanted: 100 quintal maize, bulk buyer", name: "Sri Traders", dist: "Davangere", phone: "", price: "₹2,100/quintal", emoji: "🌽", created_at: new Date(Date.now() - 3600000 * 12).toISOString(), comments: [] },
+  { id: "cm_4", type: "sell", cat: "equipment", title: "Tractor with rotavator for hire", name: "Muthu", dist: "Erode", phone: "", price: "₹900/hour", emoji: "🚜", created_at: new Date(Date.now() - 86400000).toISOString(), comments: [] },
+  { id: "cm_5", type: "sell", cat: "transport", title: "10-wheel lorry — all South India", name: "Bala Transport", dist: "Salem", phone: "", price: "₹35/km", emoji: "🚚", created_at: new Date(Date.now() - 86400000 * 2).toISOString(), comments: [] },
+  { id: "cm_6", type: "sell", cat: "transport", title: "Tractor trolley — local mandi trips", name: "Suresh", dist: "Warangal", phone: "", price: "₹28/km", emoji: "🚚", created_at: new Date(Date.now() - 86400000 * 3).toISOString(), comments: [] },
+  { id: "cm_7", type: "buy", cat: "equipment", title: "Wanted: second-hand seed drill", name: "Lakshmi FPO", dist: "Kurnool", phone: "", price: "Budget ₹45,000", emoji: "🚜", created_at: new Date(Date.now() - 86400000 * 4).toISOString(), comments: [] },
+  { id: "cm_8", type: "sell", cat: "crops", title: "25 quintal onion — Nashik quality", name: "Jitendra", dist: "Pune", phone: "", price: "₹1,400/quintal", emoji: "🧅", created_at: new Date(Date.now() - 86400000 * 5).toISOString(), comments: [] }
 ];
 
 const categoryEmojis = {

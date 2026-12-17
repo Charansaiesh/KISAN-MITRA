@@ -145,9 +145,9 @@ CREATE INDEX IF NOT EXISTS idx_crop_quality_created ON crop_quality_assessments(
 -- SEED INITIAL DEMO DATA
 INSERT INTO crop_reports (token, farmer_name, phone, crop, quantity_quintal, mandi, district, status, progress_pct)
 VALUES 
-('KM2024001', 'Ram Yadav', '9876543210', 'Wheat', 45.00, 'Lucknow Mandi', 'Lucknow', 'Payment approved ✅', 100),
-('KM2024002', 'Sumitra Devi', '9876543211', 'Mustard', 30.00, 'Jaipur Mandi', 'Jaipur', 'Quality check ⏳', 80),
-('KM2024003', 'Mohan Patel', '9876543212', 'Paddy', 60.00, 'Patna Mandi', 'Patna', 'Identity verified ⏳', 40)
+('KM2024001', 'Ram Yadav', '', 'Wheat', 45.00, 'Lucknow Mandi', 'Lucknow', 'Payment approved ✅', 100),
+('KM2024002', 'Sumitra Devi', '', 'Mustard', 30.00, 'Jaipur Mandi', 'Jaipur', 'Quality check ⏳', 80),
+('KM2024003', 'Mohan Patel', '', 'Paddy', 60.00, 'Patna Mandi', 'Patna', 'Identity verified ⏳', 40)
 ON CONFLICT (token) DO NOTHING;
 
 -- PERMISSIONS & ACCESS POLICIES (Server-Side Only Access)

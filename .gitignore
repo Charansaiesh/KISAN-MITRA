@@ -1,9 +1,21 @@
 # Environment Variables & Sensitive Credentials
 .env
-.env.local
-.env.*.local
+.env.*
 *.env
 !.env.example
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.dump
+*.sql.gz
+*.bak
+credentials.json
+service-account*.json
+secrets/
 
 # Dependencies
 node_modules/

@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const supabase = require('../config/supabase');
 
-const getJwtSecret = () => process.env.JWT_SECRET || 'kisanmitra_jwt_secret_dev_key_2025_secure_983274293';
+const jwtSecret = require('../config/jwt');
 
 // Robust fallback user memory store
 const memoryUsers = [];
@@ -10,7 +10,7 @@ const memoryUsers = [];
 const generateJWT = (user) => {
   return jwt.sign(
     { id: user.id, name: user.name, phone: user.phone, role: user.role, district: user.district },
-    getJwtSecret(),
+    jwtSecret,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 };
@@ -136,12 +136,12 @@ exports.login = async (req, res, next) => {
 // INITIAL OFFICER SEEDING (FROM ADMIN_INITIAL_SECRET)
 const seedInitialOfficer = async () => {
   const secret = process.env.ADMIN_INITIAL_SECRET;
-  if (!secret) {
-    console.log('ℹ️ ADMIN_INITIAL_SECRET not configured. Skipping initial officer seeding.');
+  const phone = process.env.ADMIN_PHONE?.trim();
+  if (!secret || !/^\d{10}$/.test(phone || '')) {
+    console.log('ℹ️ ADMIN_INITIAL_SECRET or ADMIN_PHONE missing or invalid. Skipping initial officer seeding.');
     return;
   }
 
-  const phone = '9999900000';
   const name = 'Lead Officer #1042';
   const role = 'officer';
   const district = 'Procurement Control HQ';
@@ -169,7 +169,7 @@ const seedInitialOfficer = async () => {
           console.log('✅ Initial officer seeded to Supabase with bcrypt hash.');
         }
       } else {
-        await supabase.from('users').update({ password_hash }).eq('phone', phone);
+        await supabase.from('users').update({ password_hash }).eq('role', 'officer').eq('phone', phone);
         console.log('✅ Initial officer password hash updated in Supabase.');
       }
     } catch (err) {
@@ -195,7 +195,7 @@ const seedInitialOfficer = async () => {
 };
 
 // Seed officer at startup
-seedInitialOfficer().catch(err => console.warn('Officer seed warning:', err.message));
+const officerReady = seedInitialOfficer().catch(err => console.warn('Officer seed warning:', err.message));
 
 exports.seedInitialOfficer = seedInitialOfficer;
 
@@ -207,6 +207,7 @@ exports.officerLogin = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Officer password required.' });
     }
 
+    await officerReady;
     let officer = null;
 
     if (supabase) {
@@ -233,18 +234,6 @@ exports.officerLogin = async (req, res, next) => {
       }
     }
 
-    // Resilient fallback: allow configured ADMIN_INITIAL_SECRET
-    const adminSecret = process.env.ADMIN_INITIAL_SECRET;
-    if (!isMatch && adminSecret && password === adminSecret) {
-      isMatch = true;
-      try {
-        const newHash = await bcrypt.hash(password, 10);
-        if (supabase) {
-          await supabase.from('users').update({ password_hash: newHash }).eq('phone', officer?.phone || '9999900000');
-        }
-      } catch (e) {}
-    }
-
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid officer authentication credentials.' });
     }
@@ -252,7 +241,7 @@ exports.officerLogin = async (req, res, next) => {
     const officerUser = {
       id: officer?.id || 'officer_1042',
       name: officer?.name || 'Lead Officer #1042',
-      phone: officer?.phone || '9999900000',
+      phone: officer.phone,
       role: 'officer',
       district: officer?.district || 'Procurement Control HQ'
     };

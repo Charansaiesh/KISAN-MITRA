@@ -1,9 +1,17 @@
 const http = require('http');
-require('dotenv').config();
+const { randomBytes } = require('node:crypto');
+
+// Always use disposable credentials and an isolated, in-memory database.
+process.env.JWT_SECRET = randomBytes(32).toString('hex');
+process.env.ADMIN_INITIAL_SECRET = randomBytes(24).toString('hex');
+process.env.ADMIN_PHONE = '0'.repeat(10);
+process.env.SUPABASE_URL = '';
+process.env.GEMINI_API_KEY = '';
+process.env.GEMINI_API_KEYS = '';
+process.env.AGMARK_API_KEY = '';
 
 process.env.NODE_ENV = 'test';
-const PORT = process.env.PORT || 5000;
-const BASE_URL = `http://localhost:${PORT}/api`;
+let BASE_URL;
 const app = require('./server');
 
 let serverInstance = null;
@@ -49,18 +57,14 @@ function request(path, method = 'GET', body = null, token = null) {
   });
 }
 
-// Ensure server is listening before tests run
 async function ensureServerRunning() {
-  try {
-    await request('/health');
-  } catch (e) {
-    // Server not running, start it in-process
-    await new Promise((resolve) => {
-      serverInstance = app.listen(PORT, () => {
-        resolve();
-      });
+  await new Promise((resolve, reject) => {
+    serverInstance = app.listen(0, '127.0.0.1', () => {
+      BASE_URL = `http://127.0.0.1:${serverInstance.address().port}/api`;
+      resolve();
     });
-  }
+    serverInstance.once('error', reject);
+  });
 }
 
 async function runAllTests() {
@@ -93,11 +97,12 @@ async function runAllTests() {
     assert(health.status === 200 && health.data.status === 'OK', '1. GET /api/health (Server is live & responding)');
 
     // 2. Public Registration Security Guard (Attempt to register as admin)
-    const regPhone = `98${Math.floor(10000000 + Math.random() * 90000000)}`;
+    const regPhone = '0'.repeat(9) + '1';
+    const farmerPassword = randomBytes(24).toString('hex');
     const regRes = await request('/auth/register', 'POST', {
       name: 'Kisan Ramesh',
       phone: regPhone,
-      password: 'password123',
+      password: farmerPassword,
       district: 'Lucknow',
       role: 'admin' // Attempt privilege escalation
     });
@@ -111,13 +116,13 @@ async function runAllTests() {
     // 3. Farmer Login
     const loginRes = await request('/auth/login', 'POST', {
       phone: regPhone,
-      password: 'password123'
+      password: farmerPassword
     });
     assert(loginRes.status === 200 && !!loginRes.data.token, '3. POST /api/auth/login (JWT token issued)');
 
     // 4. Officer Login
     const officerRes = await request('/auth/officer-login', 'POST', {
-      password: process.env.ADMIN_INITIAL_SECRET || 'test_admin_pass'
+      password: process.env.ADMIN_INITIAL_SECRET
     });
     assert(
       officerRes.status === 200 && officerRes.data.user.role === 'officer' && !!officerRes.data.token,
@@ -128,7 +133,7 @@ async function runAllTests() {
     // 5. Create Crop Report / Smart Token
     const createTokRes = await request('/tokens', 'POST', {
       name: 'Rameshwar Lal',
-      phone: '9876501234',
+      phone: regPhone,
       crop: 'Mustard',
       quantity: '40',
       district: 'Jaipur'
@@ -186,7 +191,7 @@ async function runAllTests() {
       title: '50 quintal organic wheat available',
       name: 'Harpreet Singh',
       dist: 'Ludhiana',
-      phone: '9812345678',
+      phone: regPhone,
       price: '₹2,550/quintal'
     });
     communityPostId = commPostRes.data.data.id;
@@ -209,7 +214,7 @@ async function runAllTests() {
     // 13. Feedback Submission & Retrieval
     const fbRes = await request('/feedback', 'POST', {
       name: 'Gurdev Singh',
-      phone: '9876543210',
+      phone: regPhone,
       rating: 5,
       comments: 'Smart token system saved 4 hours at the mandi. Direct payment arrived within 48 hours.'
     });

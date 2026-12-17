@@ -133,7 +133,7 @@ const KM_API = (function() {
 
     // 🌾 TOKENS ENGINE
     async createToken(data) {
-      const cleanPhone = (data.phone || '9876500000').replace(/\D/g, '').slice(-10);
+      const cleanPhone = (data.phone || '').replace(/\D/g, '').slice(-10);
       const mandiStr = (data.mandi || data.district || 'Central Mandi').trim();
       const distStr = (data.district || data.mandi || 'Central District').trim();
       const qtyNum = parseFloat(data.quantity || data.qty || 10) || 10;

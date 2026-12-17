@@ -4,11 +4,7 @@ const helmet = require('helmet');
 const path = require('path');
 require('dotenv').config();
 
-// Ensure JWT_SECRET is available in production serverless environments if not set in dashboard
-if (!process.env.JWT_SECRET) {
-  console.warn('⚠️ WARNING: JWT_SECRET environment variable is not configured. Falling back to runtime fallback secret.');
-  process.env.JWT_SECRET = 'kisanmitra_jwt_secret_dev_key_2025_secure_983274293';
-}
+require('./src/config/jwt');
 
 const { apiLimiter } = require('./src/middleware/rateLimiter');
 const errorHandler = require('./src/middleware/errorHandler');
@@ -41,7 +37,6 @@ app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 app.use('/api/', apiLimiter);
 
 // Serve Static Frontend Portals
-app.use(express.static(__dirname));
 app.use('/js', express.static(path.join(__dirname, 'js')));
 
 const fs = require('fs');
@@ -52,15 +47,15 @@ app.get(['/js/api.js', '/api.js'], (req, res) => {
   res.sendFile(path.join(__dirname, 'js', 'api.js'));
 });
 
-app.get('/', (req, res) => {
+app.get(['/', '/index.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/admin', (req, res) => {
+app.get(['/admin', '/admin.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
-app.get('/community', (req, res) => {
+app.get(['/community', '/community.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'community.html'));
 });
 

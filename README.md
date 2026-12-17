@@ -106,28 +106,21 @@ The database is built on **PostgreSQL (Supabase)** with relational integrity and
    ```bash
    cp .env.example .env
    ```
-   Edit `.env` and fill in your configuration:
-   ```env
-   PORT=5000
-   NODE_ENV=development
-   
-   # Supabase Configuration (Leave empty to use built-in memory fallback)
-   SUPABASE_URL=https://your-project.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
-   SUPABASE_ANON_KEY=your-supabase-anon-key
-   
-   # JWT Configuration
-   JWT_SECRET=your_super_secret_jwt_key
-   JWT_EXPIRES_IN=7d
-   ADMIN_INITIAL_SECRET=your_admin_secret_here
-   
-   # Google Gemini AI Configuration
-   GEMINI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-3.8-flash
-   
-   # SMS Gateway (Fast2SMS or Twilio)
-   FAST2SMS_API_KEY=your_fast2sms_api_key
-   ```
+   Set `JWT_SECRET` to a unique random secret generated from at least 32 random bytes.
+   The server stops at startup if this value is missing or blank. Configure the same
+   value across instances of one deployment. Replacing it invalidates existing sessions.
+
+   - Set `AGMARK_API_KEY` on the server to enable live AGMARKNET prices. The portal
+     calls `/api/mandis/prices` and falls back to database or sample prices when needed.
+   - For officer seeding, set both `ADMIN_INITIAL_SECRET` and `ADMIN_PHONE` (10 digits).
+     Use a dedicated officer account. Startup refreshes the seeded officer password
+     while both variables are configured. Remove the seed settings after provisioning
+     a persistent account. In-memory accounts disappear when the server stops.
+   - Leave Supabase settings blank to use in-memory data. For optional integrations,
+     see `.env.example`. Keep `SMS_TEST_PHONE` unset unless deliberately running SMS diagnostics.
+
+   Configure deployment secrets in the hosting provider's server environment.
+   Keep private keys and API credentials out of client code and public build variables.
 
 4. **Initialize Database (Optional for Supabase):**
    Execute the queries in `schema.sql` inside your Supabase SQL Editor.
@@ -168,7 +161,7 @@ The database is built on **PostgreSQL (Supabase)** with relational integrity and
 
 ## 🔒 Security Best Practices
 
-- **Zero Secret Exposure:** `.env` and sensitive credentials are encrypted and ignored by `.gitignore`.
+- **Local secrets** — Git ignores local environment files. Store them securely and never commit real credentials.
 - **Helmet.js Headers:** Protects against well-known web vulnerabilities.
 - **DDoS & Brute Force Protection:** Express Rate Limiting restricts excessive automated requests.
 - **Sanitized SQL Queries:** Parameterized SQL queries prevent SQL injection risks.

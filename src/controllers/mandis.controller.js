@@ -1,4 +1,5 @@
 const supabase = require('../config/supabase');
+const agmarkPrices = require('../services/agmarkPrices');
 
 const MANDIS_LIST = [
   {
@@ -514,6 +515,13 @@ exports.getPrices = async (req, res, next) => {
   try {
     const crop = req.query.crop || 'Wheat';
     const mspInfo = MSP_RATES[crop] || { msp: null, season: "N/A" };
+    const records = await agmarkPrices(crop);
+    if (records.length) {
+      return res.json({
+        success: true, crop, msp: mspInfo.msp, season: mspInfo.season,
+        source: 'AGMARKNET', count: records.length, records
+      });
+    }
 
     if (supabase) {
       const { data, error } = await supabase

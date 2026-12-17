@@ -2,7 +2,10 @@
 require('dotenv').config();
 
 const apiKey = process.env.FAST2SMS_API_KEY;
-const testPhone = '9876543210'; // Test phone
+const testPhone = process.env.SMS_TEST_PHONE?.trim();
+if (!apiKey || !/^\d{10}$/.test(testPhone || '')) {
+  throw new Error('Configure FAST2SMS_API_KEY and SMS_TEST_PHONE before sending a test.');
+}
 
 function sendRoute(routeType, payload) {
   return new Promise((resolve) => {
@@ -43,7 +46,7 @@ async function testAll() {
     flash: 0,
     numbers: testPhone
   });
-  console.log('Result route "q":', JSON.stringify(resQ));
+  console.log('Result route "q":', resQ.status);
 
   console.log('\n🧪 Diagnosing Fast2SMS Route 2: route "otp"...');
   const resOTP = await sendRoute('otp', {
@@ -51,7 +54,7 @@ async function testAll() {
     variables_values: 'KM20251008',
     numbers: testPhone
   });
-  console.log('Result route "otp":', JSON.stringify(resOTP));
+  console.log('Result route "otp":', resOTP.status);
 
   console.log('\n🧪 Diagnosing Fast2SMS Route 3: route "v3"...');
   const resV3 = await sendRoute('v3', {
@@ -62,7 +65,7 @@ async function testAll() {
     flash: 0,
     numbers: testPhone
   });
-  console.log('Result route "v3":', JSON.stringify(resV3));
+  console.log('Result route "v3":', resV3.status);
 }
 
 testAll();

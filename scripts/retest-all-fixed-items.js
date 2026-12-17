@@ -41,16 +41,13 @@ console.log('✓ Items 2 & 3: Browser calls only /api routes; exactly one js/api
 
 // 4. Auth passwords
 const authCtrl = fs.readFileSync(path.join(root, 'src', 'controllers', 'auth.controller.js'), 'utf8');
-assert(!authCtrl.includes('adminSecret2025'), 'Hardcoded password adminSecret2025 deleted');
-assert(!authCtrl.includes('kisan2024'), 'Hardcoded password kisan2024 deleted');
-assert(!authCtrl.includes('kisan123'), 'Hardcoded password kisan123 deleted');
-assert(!authCtrl.includes('admin123'), 'Hardcoded password admin123 deleted');
+assert(!/password\s*===?\s*['"]/.test(authCtrl), 'Do not accept literal officer passwords');
 assert(authCtrl.includes('bcrypt.compare'), 'Officer login verifies bcrypt hash');
 console.log('✓ Item 4: Plaintext passwords removed; officer login verifies bcrypt hash');
 
 // 5. JWT_SECRET fatal check
 const authMiddleware = fs.readFileSync(path.join(root, 'src', 'middleware', 'auth.js'), 'utf8');
-assert(!authMiddleware.includes('|| "kisan-mitra-secret-jwt-key"'), 'No hardcoded JWT_SECRET fallback');
+assert(!/JWT_SECRET\s*\|\|/.test(authMiddleware + authCtrl), 'No JWT fallback in auth code');
 console.log('✓ Item 5: JWT_SECRET requires process.env; throws error if missing');
 
 // 6. RLS Migration File
@@ -61,7 +58,7 @@ console.log('✓ Item 6: supabase/rls_migration.sql prepared with ENABLE ROW LEV
 
 // 7. README & .env.example placeholders
 const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
-assert(!readme.includes('admin123'), 'README.md must not contain admin123');
+assert(!/ADMIN_INITIAL_SECRET=\S/.test(readme), 'No admin password in setup instructions');
 const envExample = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
 assert(!envExample.includes('AIzaSy'), '.env.example must use placeholders only');
 console.log('✓ Item 7: Placeholders only in README.md and .env.example');

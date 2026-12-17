@@ -59,4 +59,4 @@
 </body>
 </html>`;
 }
-console.log('Slip template test length:', createSlipHtml({ token: 'KM20251004', name: 'Ram Yadav', phone: '9876543210', crop: 'Wheat', qty: '45 quintal', mandi: 'Lucknow Mandi', date: new Date().toLocaleString('en-IN') }).length);
+console.log('Slip template test length:', createSlipHtml({ token: 'KM20251004', name: 'Ram Yadav', phone: '', crop: 'Wheat', qty: '45 quintal', mandi: 'Lucknow Mandi', date: new Date().toLocaleString('en-IN') }).length);
